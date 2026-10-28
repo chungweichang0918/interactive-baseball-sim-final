@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+.vs/
+.dotnet/
+**/data/
+TestResults/
+MyBaseballData/
+
+# 不上傳：報告簡報、重複的原始碼壓縮檔、作業規範截圖
+*.pptx
+*.zip
+螢幕擷取畫面*.png
