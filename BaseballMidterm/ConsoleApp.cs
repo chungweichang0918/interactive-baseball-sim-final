@@ -115,13 +115,25 @@ public sealed class ConsoleApp
         Console.WriteLine("球員資料已儲存；既有比賽紀錄保留當時的姓名與數據。");
     }
 
-    private Team ChooseTeam(string prompt, string defaultName, int offset)
+    // opponent 為已選好的客隊：隊名與球員重複時當場要求重新輸入，不必等到建立比賽才失敗。
+    private Team ChooseTeam(string prompt, string defaultName, int offset, Team? opponent = null)
     {
-        string name = ConsoleInput.Text($"{prompt}隊名（Enter 使用 {defaultName}）：", defaultName);
+        string name;
+        while (true)
+        {
+            name = ConsoleInput.Text($"{prompt}隊名（Enter 使用 {defaultName}）：", defaultName);
+            if (name != opponent?.Name) break;
+            Console.WriteLine($"隊名不可與{opponent.Name}相同，請重新輸入。");
+        }
         while (true)
         {
             string text = ConsoleInput.Read($"輸入 9 位球員序號，以逗號分隔（Enter 使用 {offset + 1}～{offset + 9}）：");
-            if (text.Length == 0) return new Team(name, players.Skip(offset).Take(9));
+            if (text.Length == 0)
+            {
+                Team? team = CheckOpponent(players.Skip(offset).Take(9).ToList());
+                if (team is not null) return team;
+                continue;
+            }
             string[] tokens = text.Replace('，', ',').Split(',');
             var indices = new List<int>();
             try
@@ -136,8 +148,21 @@ public sealed class ConsoleApp
             }
             catch (Exception ex) when (ex is FormatException or ArgumentOutOfRangeException) { }
             if (tokens.Length == 9 && indices.Count == 9 && indices.Distinct().Count() == 9)
-                return new Team(name, indices.Select(i => players[i]));
+            {
+                Team? team = CheckOpponent(indices.Select(i => players[i]).ToList());
+                if (team is not null) return team;
+                continue;
+            }
             Console.WriteLine("請輸入 9 個有效且不重複的球員序號。");
+        }
+
+        Team? CheckOpponent(List<Player> lineup)
+        {
+            var taken = lineup.Where(p => opponent?.Lineup.Any(o => o.Id == p.Id) == true).ToList();
+            if (taken.Count == 0) return new Team(name, lineup);
+            Console.WriteLine($"以下球員已在{opponent!.Name}，同一位球員不可同時加入兩隊：" +
+                string.Join("、", taken.Select(p => $"{players.IndexOf(p) + 1} {p.Name}")) + "。請重新輸入。");
+            return null;
         }
     }
 
@@ -146,7 +171,7 @@ public sealed class ConsoleApp
         if (players.Count < 18) { Console.WriteLine("請先建立至少 18 位球員。"); return; }
         ListPlayers();
         Team away = ChooseTeam("客", "藍鯨隊", 0);
-        Team home = ChooseTeam("主", "紅鷹隊", 9);
+        Team home = ChooseTeam("主", "紅鷹隊", 9, away);
         int innings = ConsoleInput.Number("比賽局數 1～9（Enter 使用 3 局）：", 1, 9, 3);
         var game = new GameEngine(away, home, innings);
         int mode = ConsoleInput.Number("模式：1 互動投打　2 規則展示（直接指定事件）：", 1, 2);
