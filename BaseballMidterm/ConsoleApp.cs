@@ -124,8 +124,17 @@ public sealed class ConsoleApp
             if (text.Length == 0) return new Team(name, players.Skip(offset).Take(9));
             string[] tokens = text.Replace('，', ',').Split(',');
             var indices = new List<int>();
-            foreach (string token in tokens)
-                if (int.TryParse(token.Trim(), out int n) && n >= 1 && n <= players.Count) indices.Add(n - 1);
+            try
+            {
+                foreach (string token in tokens)
+                    indices.Add(ConsoleInput.ParseNumber(token.Trim(), 1, players.Count) - 1);
+            }
+            catch (OverflowException ex)
+            {
+                Console.WriteLine($"球員序號溢位：{ex.Message}");
+                continue;
+            }
+            catch (Exception ex) when (ex is FormatException or ArgumentOutOfRangeException) { }
             if (tokens.Length == 9 && indices.Count == 9 && indices.Distinct().Count() == 9)
                 return new Team(name, indices.Select(i => players[i]));
             Console.WriteLine("請輸入 9 個有效且不重複的球員序號。");
@@ -156,9 +165,10 @@ public sealed class ConsoleApp
             }
             else
             {
-                if (!int.TryParse(command, out int n) || n is < 1 or > 9)
+                try { play = (PlayEvent)(ConsoleInput.ParseNumber(command, 1, 9) - 1); }
+                catch (OverflowException ex) { Console.WriteLine($"事件編號溢位：{ex.Message}請輸入 1～9 或 q。"); continue; }
+                catch (Exception ex) when (ex is FormatException or ArgumentOutOfRangeException)
                 { Console.WriteLine("請輸入 1～9 或 q。"); continue; }
-                play = (PlayEvent)(n - 1);
             }
             Console.WriteLine(game.Apply(play));
         }

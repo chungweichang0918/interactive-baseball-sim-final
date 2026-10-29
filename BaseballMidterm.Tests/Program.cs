@@ -1,4 +1,5 @@
 using System.Text;
+using BaseballMidterm;
 using BaseballMidterm.Models;
 using BaseballMidterm.Services;
 
@@ -36,6 +37,15 @@ Test("球員無效姓名、背號與能力值被拒絕", () =>
     Throws<ArgumentException>(() => new Player(Guid.NewGuid(), " ", 1, 50));
     Throws<ArgumentException>(() => new Player(Guid.NewGuid(), "甲", 100, 50));
     Throws<ArgumentException>(() => new Player(Guid.NewGuid(), "甲", 1, 101));
+});
+Test("數字輸入溢位、格式錯誤與超出範圍分別拋出例外", () =>
+{
+    Throws<OverflowException>(() => ConsoleInput.ParseNumber("99999999999", 0, 99));
+    Throws<OverflowException>(() => ConsoleInput.ParseNumber("-2147483649", 0, 99));
+    Throws<FormatException>(() => ConsoleInput.ParseNumber("abc", 0, 99));
+    Throws<ArgumentOutOfRangeException>(() => ConsoleInput.ParseNumber("100", 0, 99));
+    Assert(ConsoleInput.ParseNumber("2147483647", 0, int.MaxValue) == int.MaxValue, "int 上限應可轉換");
+    Assert(ConsoleInput.ParseNumber(" 7 ", 0, 99) == 7, "合法數字轉換錯誤");
 });
 Test("隊伍需九人且不能讓同一球員代表兩隊", () =>
 {
