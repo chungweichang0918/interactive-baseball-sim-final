@@ -1,7 +1,7 @@
-using BaseballMidterm.Models;
-using BaseballMidterm.Services;
+using Baseball.Models;
+using Baseball.Services;
 
-namespace BaseballMidterm;
+namespace Baseball;
 
 public sealed class ConsoleApp
 {

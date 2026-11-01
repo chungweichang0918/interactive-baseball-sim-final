@@ -1,5 +1,5 @@
 using System.Text;
-using BaseballMidterm;
+using Baseball;
 
 Console.InputEncoding = Encoding.UTF8;
 Console.OutputEncoding = Encoding.UTF8;
@@ -7,7 +7,7 @@ try
 {
     if (args.Length != 0 && (args.Length != 2 || args[0] != "--data-dir"))
     {
-        Console.WriteLine("用法：BaseballMidterm [--data-dir 資料夾]");
+        Console.WriteLine("用法：Baseball [--data-dir 資料夾]");
         return 1;
     }
     string directory = args.Length == 2 ? Path.GetFullPath(args[1]) : Path.Combine(AppContext.BaseDirectory, "data");

@@ -1,4 +1,4 @@
-namespace BaseballMidterm;
+namespace Baseball;
 
 public sealed class EndOfInputException : Exception;
 

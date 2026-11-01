@@ -1,4 +1,4 @@
-namespace BaseballMidterm.Services;
+namespace Baseball.Services;
 
 public sealed class PitchSimulator
 {

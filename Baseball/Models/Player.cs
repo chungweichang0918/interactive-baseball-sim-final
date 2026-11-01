@@ -1,4 +1,4 @@
-namespace BaseballMidterm.Models;
+namespace Baseball.Models;
 
 // 球員負責驗證自己的資料；比賽中使用的名單是獨立快照。
 public sealed class Player

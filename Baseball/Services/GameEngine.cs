@@ -1,6 +1,6 @@
-using BaseballMidterm.Models;
+using Baseball.Models;
 
-namespace BaseballMidterm.Services;
+namespace Baseball.Services;
 
 public enum PlayEvent { Ball, Strike, Foul, Single, Double, Triple, HomeRun, GroundOut, FlyOut }
 

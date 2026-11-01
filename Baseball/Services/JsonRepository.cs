@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Encodings.Web;
 
-namespace BaseballMidterm.Services;
+namespace Baseball.Services;
 
 // 存取介面讓期末能另寫 SqlServerRepository，不需修改比賽引擎。
 public interface IRepository<T>

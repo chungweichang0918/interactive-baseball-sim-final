@@ -1,4 +1,4 @@
-namespace BaseballMidterm.Models;
+namespace Baseball.Models;
 
 public sealed class BattingLine
 {

@@ -1,6 +1,6 @@
-using BaseballMidterm.Models;
+using Baseball.Models;
 
-namespace BaseballMidterm.Services;
+namespace Baseball.Services;
 
 public static class DataValidation
 {

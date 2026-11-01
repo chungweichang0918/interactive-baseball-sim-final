@@ -6,18 +6,18 @@
 
 環境：Windows、.NET 10 SDK，以及支援 .NET 10 的 Visual Studio；不使用外部 NuGet 套件。
 
-1. 用 Visual Studio 開啟 `BaseballMidterm.sln`。
-2. 將 `BaseballMidterm` 設為啟始專案。
+1. 用 Visual Studio 開啟 `Baseball.sln`。
+2. 將 `Baseball` 設為啟始專案。
 3. 按 **Ctrl + F5** 執行。
 
 也可在此資料夾開啟 PowerShell：
 
 ```powershell
-dotnet build BaseballMidterm.sln -c Release
-dotnet run --project BaseballMidterm -c Release
+dotnet build Baseball.sln -c Release
+dotnet run --project Baseball -c Release
 ```
 
-或雙擊 `啟動原型.cmd`。若使用已建置的版本，可執行 `BaseballMidterm\bin\Release\net10.0\BaseballMidterm.exe`；此版本仍需要 .NET 10 執行階段。
+或雙擊 `啟動原型.cmd`。若使用已建置的版本，可執行 `Baseball\bin\Release\net10.0\Baseball.exe`；此版本仍需要 .NET 10 執行階段。
 
 ## 已完成的三項核心功能
 
@@ -71,20 +71,16 @@ dotnet run --project BaseballMidterm -c Release
 可指定固定路徑，避免 Debug 與 Release 各自使用不同資料：
 
 ```powershell
-dotnet run --project BaseballMidterm -c Release -- --data-dir .\MyBaseballData
+dotnet run --project Baseball -c Release -- --data-dir .\MyBaseballData
 ```
 
 程式偵測到損壞或不合理的 JSON 會顯示檔案位置並拒絕覆寫。請先保留備份，再修復資料；如需重建示範資料，可在關閉程式後將整個資料資料夾改名，下次啟動會建立新的資料。這是單一程式執行個體的本機原型，請勿同時開啟多份程式寫入相同資料夾。
 
-## 驗證
+## 現場驗證
 
-```powershell
-dotnet run --project BaseballMidterm.Tests -c Release
-```
+交付版本只包含 Baseball 主程式，獨立測試專案與測試腳本已依要求移除。輸入驗證、例外處理及所有比賽功能均保留。
 
-測試專案為不需下載測試套件的主控台測試器；不是 `dotnet test` 專案。測試失敗回傳結束碼 1。涵蓋規則邊界、球員驗證、資料往返、損壞資料保護，以及固定亂數種子的 100 場模擬。測試檔案寫入執行目錄下獨立的 `TestResults` 子資料夾，不使用正式球員與比賽檔。
-
-另可在 PowerShell 7 執行 `.\BaseballMidterm.Tests\Verify-Console.ps1`，自動操作真正的主控台程式，驗證新增／修改、重新啟動查詢、存檔失敗、損壞資料與輸入結束。已完成驗證的結果見 `docs/驗證結果.md`。
+可依上方展示流程驗證球員管理、四壞保送、兩好界外、得分換邊與重新啟動後查詢。整理前已完成 25 項規則及資料驗證、5 組主控台流程及 100 場固定種子的比賽模擬。歷史驗證結果見 `docs/驗證結果.md`；其中的測試工具名稱僅為驗證紀錄，不是繳交版本的操作步驟。
 
 ## 本期範圍與期末銜接
 
@@ -100,4 +96,4 @@ dotnet run --project BaseballMidterm.Tests -c Release
 
 `GameEngine` 與 `ConsoleApp` 分離；期末可讓 WinForms 的按鈕呼叫同一個比賽引擎，並實作 `IRepository<T>` 的 SQL Server 版本。音效模組可依 `PlayEvent` 及換邊／完賽狀態觸發；語音與應援素材需另行準備。
 
-詳見 `docs/期中設計與測試說明.md`；此檔是報告參考素材，並非已完成的 8～15 頁 Word 書面報告。
+繳交檔案為 `1151-OOP-Mid-4.docx`、`1151-OOP-Mid-4.pptx` 與 `1151-OOP-Mid-4.zip`。用 `Baseball.sln` 開啟專案；程式使用已安裝的 .NET 10 SDK，不使用額外 NuGet 套件。
