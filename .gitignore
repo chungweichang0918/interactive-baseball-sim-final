@@ -3,6 +3,16 @@
 .vs/
 .dotnet/
 **/data/
+# Windows 不分大小寫，上一條會連原始碼的 Data 資料夾一起排除，這裡加回來。
+!src/Baseball.WinForms/Data/
+
+# 自備的應援曲錄音與影片有著作權，只留在本機；內附的 .txt 曲譜仍進版控。
+src/Baseball.3D/Assets/Cheer/*.mp3
+src/Baseball.3D/Assets/Cheer/*.ogg
+src/Baseball.3D/Assets/Cheer/*.wav
+src/Baseball.3D/Assets/Cheer/*.mp4
+src/Baseball.3D/Assets/Cheer/*.import
+src/Baseball.3D/Assets/Cheer/levels.txt
 TestResults/
 MyBaseballData/
 
@@ -11,3 +21,9 @@ MyBaseballData/
 螢幕擷取畫面*.png
 1151-OOP-Mid-4/
 簡報第5至8頁圖片/
+
+.godot/
+.nuget/
+tools/godot/
+src/Baseball.3D/Assets/LocalScan/
+src/Baseball.3D/TestOutput/

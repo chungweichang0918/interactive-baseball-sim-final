@@ -1,99 +1,98 @@
-# 互動式棒球模擬：期中原型
+# 互動式棒球模擬：期末專題
 
-這是「物件導向程式設計」期中主控台專案，期末預計延伸為 C# Windows Forms、SQL Server 與情境音效整合。示範球員與隊伍均為虛構資料。
+「物件導向程式設計」期末專題。以期中的主控台比賽引擎為核心，延伸出 Windows Forms 視窗版與 Godot 3D 版，三個版本共用同一套模型與比賽規則，資料存在 SQL Server。
 
-## 開啟與執行
+> **這個分支只包含 Windows Forms 視窗版**（以及它共用的核心與主控台版）。3D 版的程式、模型與引擎沒有放進來，所以下面提到 `src/Baseball.3D`、`tools/godot`、`開始3D棒球.cmd`、`run-3d.ps1` 的部分在這裡不適用。`src/Baseball.3D/Assets/Audio` 只保留視窗版會用到的音效檔。應援曲錄音不在版控裡，沒有放也能正常執行，只是沒有應援曲。
 
-環境：Windows、.NET 10 SDK，以及支援 .NET 10 的 Visual Studio；不使用外部 NuGet 套件。
+## 資料夾
 
-1. 用 Visual Studio 開啟 `Baseball.sln`。
-2. 將 `Baseball` 設為啟始專案。
-3. 按 **Ctrl + F5** 執行。
+| 位置 | 內容 |
+| --- | --- |
+| `src/Baseball` | 核心：模型（`Models`）、比賽引擎與儲存層（`Services`），以及主控台版介面 |
+| `src/Baseball.WinForms` | 視窗版：中職六隊名單、開賽設定、打擊視角比賽畫面 |
+| `src/Baseball.3D` | 3D 版（Godot 4.7.2 .NET）：球場、人物、投打守備操作 |
+| `docs` | 設計與測試說明、驗證結果、期中主控台版說明 |
+| `tools/godot` | Godot 引擎（不進版控，需自行放入，見 `src/Baseball.3D/README.md`） |
 
-也可在此資料夾開啟 PowerShell：
+`src/Baseball.WinForms` 與 `src/Baseball.3D` 直接編譯 `src/Baseball` 的原始碼，沒有另外複製一份。
 
-```powershell
-dotnet build Baseball.sln -c Release
-dotnet run --project Baseball -c Release
-```
+## 執行
 
-或雙擊 `啟動原型.cmd`。若使用已建置的版本，可執行 `Baseball\bin\Release\net10.0\Baseball.exe`；此版本仍需要 .NET 10 執行階段。
+需要 Windows、.NET 10 SDK 與本機 SQL Server。
 
-## 已完成的三項核心功能
+| 版本 | 啟動方式 |
+| --- | --- |
+| 3D 版 | 雙擊 `開始3D棒球.cmd` |
+| 視窗版 | 用 Visual Studio 開啟 `Baseball.WinForms.sln`，或 `dotnet run --project src/Baseball.WinForms` |
+| 主控台版 | 雙擊 `啟動原型.cmd`，或 `dotnet run --project src/Baseball` |
 
-### 1. 球員管理
+### 視窗版（期末專題評分的主體）
 
-- 首次啟動建立 18 位示範球員。
-- 列表、新增、修改，以及依姓名或背號查詢。
-- 姓名限制 1～20 字元、背號 0～99、打擊能力 1～100。
-- 期中版球員庫背號須唯一，修改時可按 Enter 保留原值。
-- 成功存檔後才更新記憶體中的球員資料。
+1. 安裝 [.NET 10 SDK](https://dotnet.microsoft.com/download) 與 SQL Server（Express 或 Developer 版即可），確認本機預設執行個體已啟動、目前的 Windows 帳號可以登入。
+2. 還原套件並建置：在專案根目錄執行 `dotnet build src/Baseball.WinForms`，會自動下載唯一的外部套件 `Microsoft.Data.SqlClient`。也可以用 Visual Studio 開啟 `Baseball.WinForms.sln` 直接按 F5（.NET 10 需要支援它的 Visual Studio 版本）。
+3. 資料庫不必手動建立：第一次啟動會自動建立 `BaseballGame` 資料庫、資料表與六隊名單。想先看結構或手動建立，執行 `sqlcmd -S localhost -E -i database\init.sql`。
+4. 連到別台伺服器：設定環境變數 `BASEBALL_SQL`，或啟動時加 `--connection "Server=...;Database=...;Integrated Security=True;TrustServerCertificate=True"`。程式與文件裡都沒有寫入任何帳號密碼。
+5. 啟動：`dotnet run --project src/Baseball.WinForms`。
 
-### 2. 比賽與互動投打
+視窗版的畫面與操作：
 
-- 自訂主客隊名稱，從球員庫選擇各 9 位先發，兩隊不可使用同一位球員或相同隊名；選主隊時即檢查，重複時只需重新輸入該欄位。
-- 1～9 局，預設 3 局，兩隊皆由同一位操作者控制。
-- **互動投打**：`s` 揮棒、`t` 不揮棒；打擊能力影響安打機率。
-- **規則展示**：直接選擇壞球、好球、界外、各種安打與出局，方便課堂重現測試。
-- 顯示比分、局數、好壞球、出局數、打者與各壘跑者。
-- 四壞保送、三好球三振、兩好球後界外不追加好球、滿壘保送強迫得分。
-- 三出局換邊、延續打序、全壘打清壘、最後一局跳過不必要下半局、再見得分與勝負判定。
-- 隨時輸入 `q` 中止；未完成比賽不建立正式紀錄。
+| 畫面 | 功能 |
+| --- | --- |
+| 主畫面 | 比賽畫面、賽事訊息框、開新比賽／球員管理／比賽紀錄／賽季模式等按鈕 |
+| 開賽設定 | 選兩隊、先發投手、打線順序（上移／下移）、局數、模式、難度與裁判誤判頻率 |
+| 賽季模式 | 六隊 120 場例行賽與台灣大賽：戰績（全年、上下半季）、下一場、最近五場、個人排行；每場可親自上場或模擬跳過。進度和 3D 版共用 |
+| 球員管理 | 球員的新增、查詢、修改、刪除；球隊篩選按鈕；CSV 匯入與匯出 |
+| 比賽紀錄 | 查詢比賽、看打擊成績與逐球紀錄、刪除一場、匯出成文字檔 |
 
-### 3. 比賽紀錄儲存及查詢
+- 鍵盤：Space 投球／揮棒、WASD 瞄準與移動、1–5 選球種、F 強力揮棒、B 觸擊、R 盜壘、P 換人、Enter 看球、Esc 暫停；球員表格選取後按 Delete 刪除。
+- 滑鼠：投球時游標移到哪裡就瞄準哪裡，左鍵投球／揮棒，右鍵看球或略過，滾輪切換球種；球員表格按右鍵會選取該列並跳出選單。
+- 賽事訊息框按右鍵可以改字型（FontDialog）、改文字顏色（ColorDialog）、另存成 RTF 或純文字。
+- 比賽紀錄視窗的「列印這場」用 PrintDialog 選印表機、PrintDocument 排版，印出比分、打擊成績表與逐球紀錄，超過一頁會自動換頁。
+- 比賽中：C 挑戰判決（好壞球用 ABS，壘上用電視輔助判決，每隊每場兩次）；全壘打、雙殺、結束半局的出局與改判的攻防會播慢動作重播，Enter 略過；M 開關音效，V 開關重播；暫停畫面列出所有按鍵。
+- 聲音：擊球、接球、觀眾、裁判喊聲，以及進攻方的應援曲（有放錄音檔才會播）。音檔和 3D 版共用，建置時複製到執行檔旁的 `Audio`、`Cheer` 資料夾。
+- 球員 CSV 的欄位是 `球隊,背號,姓名,打擊能力,打擊側`，測試用的檔案在 `docs/測試資料`。
 
-- 完賽自動儲存比分、勝負、事件紀錄與 18 位球員的該場打擊數據。
-- 支援依隊名篩選及查看逐球／逐事件內容。
-- 統計打數、安打、全壘打、保送、三振、得分、打點及打擊率。
-- 保送不列入打數；打擊率為安打除以打數，零打數顯示 `0.000`。
-- 球員改名不會改動歷史紀錄。
-- 存檔失敗時保留待存紀錄，可由主選單 4 重試；關閉後尚未存檔的資料會遺失。
-
-## 展示流程（約五分鐘）
-
-1. 選 `1 → 1` 展示球員列表，再選 `3` 修改一位球員；輸入 `abc`、超出範圍的數值或 `99999999999`（溢位），展示輸入驗證與例外處理。
-2. 回主選單選 `2`。隊名、兩隊先發及局數提示均按 Enter 使用預設值；模式選 `2`。
-3. 連續輸入四次 `1`，展示四壞球保送；再輸入兩次 `2`、一次 `3`，展示兩好球後界外不三振；再輸入 `2` 完成三振。
-4. 輸入 `7` 展示兩分全壘打，再輸入兩次 `8` 完成半局。
-5. 後續持續輸入 `8` 推進比賽至結束。預設 3 局時還需 15 次出局事件，結果為客隊 2：0 獲勝。
-6. 主選單選 `3`、篩選按 Enter、選該場紀錄，展示存檔與打擊統計。
-7. 離開後重新啟動，再查同一場比賽，驗證資料持久化。
-
-更短的完整比賽：局數改選 `1`，事件模式先輸入 `7`，再輸入六次 `8`，即以客隊 1：0 結束並存檔。
-
-## 資料位置與復原
-
-預設儲存在程式執行檔旁的 `data` 資料夾：
-
-- `players.json`：球員資料。
-- `games.json`：完成的比賽紀錄，含每場球員快照。
-
-可指定固定路徑，避免 Debug 與 Release 各自使用不同資料：
+自動驗收（對獨立的 `BaseballGame_WinFormsCheck` 資料庫實際執行新增、查詢、修改、刪除、重新載入與 CSV 匯入匯出，不會動到正式資料）：
 
 ```powershell
-dotnet run --project Baseball -c Release -- --data-dir .\MyBaseballData
+dotnet run --project src/Baseball.WinForms -- --self-check 驗收結果.txt
 ```
 
-程式偵測到損壞或不合理的 JSON 會顯示檔案位置並拒絕覆寫。請先保留備份，再修復資料；如需重建示範資料，可在關閉程式後將整個資料資料夾改名，下次啟動會建立新的資料。這是單一程式執行個體的本機原型，請勿同時開啟多份程式寫入相同資料夾。
+驗收結束後會自動移除測試用的資料庫；如果驗收中途被中斷而留下來，可以執行 `dotnet run --project src/Baseball.WinForms -- --clean-check` 清掉。
 
-## 現場驗證
+驗收項目與規範的對照見 `docs/期末驗收對照與測試.md`。
 
-交付版本只包含 Baseball 主程式，獨立測試專案與測試腳本已依要求移除。輸入驗證、例外處理及所有比賽功能均保留。
+3D 版的自動檢查（規則、骨架、握棒、整場比賽）：
 
-可依上方展示流程驗證球員管理、四壞保送、兩好界外、得分換邊與重新啟動後查詢。整理前已完成 25 項規則及資料驗證、5 組主控台流程及 100 場固定種子的比賽模擬。歷史驗證結果見 `docs/驗證結果.md`；其中的測試工具名稱僅為驗證紀錄，不是繳交版本的操作步驟。
+```powershell
+powershell -ExecutionPolicy Bypass -File .\run-3d.ps1 -SelfTest
+```
 
-## 本期範圍與期末銜接
+## 資料儲存
 
-本版是簡化的棒球規則原型，並非完整正式賽事規則：
+三個版本都透過 `IRepository<T>` 存取資料，實作在 `src/Baseball/Services`：
 
-- 安打讓所有跑者按安打壘數前進；不模擬額外搶壘或守備判斷。
-- 滾地球與飛球只記打者出局，跑者留壘；不含雙殺、犧牲打、犧牲飛球。
-- 無盜壘、觸身球、失誤、暴投、捕逸、投手替換、觸擊與不死三振。
-- 再見非全壘打只計致勝分；展示所選安打類型直接計入安打，尚未實作正式記錄員對安打壘數的調整。
-- 指定局數結束平手判和局，無延長賽或突破僵局制。
-- 互動模式機率用於程式展示，沒有物理引擎、真人語音、應援音樂或音訊素材。
-- 使用 JSON 本機檔案；**尚未連接 SQL Server，也尚未製作 Windows Forms 介面**。
+- `SqlServerStore.cs`：SQL Server 版，正式使用。
+- `JsonRepository.cs`：JSON 檔案版，保留給沒有 SQL Server 的環境。
 
-`GameEngine` 與 `ConsoleApp` 分離；期末可讓 WinForms 的按鈕呼叫同一個比賽引擎，並實作 `IRepository<T>` 的 SQL Server 版本。音效模組可依 `PlayEvent` 及換邊／完賽狀態觸發；語音與應援素材需另行準備。
+預設連到本機預設執行個體（`localhost`），使用 Windows 驗證。資料庫與資料表在第一次啟動時自動建立，執行檔旁若有舊的 JSON 存檔會匯入一次。
 
-繳交檔案為 `1151-OOP-Mid-4.docx`、`1151-OOP-Mid-4.pptx` 與 `1151-OOP-Mid-4.zip`。用 `Baseball.sln` 開啟專案；程式使用已安裝的 .NET 10 SDK，不使用額外 NuGet 套件。
+| 資料庫 | 使用者 | 說明 |
+| --- | --- | --- |
+| `BaseballGame` | 視窗版、3D 版 | 中職六隊球員、比賽紀錄、設定 |
+| `BaseballConsole` | 主控台版 | 不分隊的示範球員與其比賽紀錄 |
+| `BaseballGame_SelfTest` | 3D 版自動檢查 | 與正式資料分開 |
+| `BaseballGame_WinFormsCheck` | 視窗版自動驗收 | 與正式資料分開 |
+
+資料表：`Players`、`Games`、`BattingLines`、`GameEvents`、`Settings`，欄位、主鍵與關聯見 `database/init.sql`。球員的新增、修改、刪除是逐筆的 `INSERT`、`UPDATE`、`DELETE`（`SqlPlayerRepository` 實作 `ICrudRepository<Player>`），所有值都以參數傳入。
+
+要換伺服器或資料庫：
+
+- 設定環境變數 `BASEBALL_SQL` 為完整連線字串，或
+- 視窗版、主控台版啟動時加 `--connection "連線字串"`。
+
+沒有 SQL Server 時：視窗版、主控台版加 `--data-dir 資料夾` 改用 JSON；3D 版連不上時會自動改存本機檔案並在畫面上提示。
+
+## 球隊名單
+
+六隊名單在 `src/Baseball.WinForms/Data/CpblLeague.cs`，依 2026 球季結束時的名單，每隊 12 名野手與 4 名先發投手，含背號與投打慣用手。能力值是遊戲用的主觀設定，不是官方數據。修改名單後要更新同檔的 `RosterVersion`，已存檔的六隊名單才會在下次啟動時換新。

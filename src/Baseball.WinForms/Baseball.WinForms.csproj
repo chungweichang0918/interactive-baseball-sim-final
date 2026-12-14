@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Baseball.WinForms</RootNamespace>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\DomeBatting.png" LogicalName="DomeBatting.png" />
+    <EmbeddedResource Include="Assets\DomePitching.png" LogicalName="DomePitching.png" />
+  </ItemGroup>
+
+  <!-- 模型與比賽引擎直接沿用主控台專案的原始碼，不另複製一份。 -->
+  <ItemGroup>
+    <Compile Include="..\Baseball\Models\*.cs" Link="Core\Models\%(Filename)%(Extension)" />
+    <Compile Include="..\Baseball\Services\*.cs" Link="Core\Services\%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
+  </ItemGroup>
+  <!-- 音效、裁判語音與應援曲和 3D 版共用同一批檔案，建置時複製到執行檔旁。應援曲錄音與音量表不在版控裡，有放才會複製；全部用萬用字元，檔案不存在時不會讓建置失敗。 -->
+  <ItemGroup>
+    <Content Include="..\Baseball.3D\Assets\Audio\*.wav" Link="Audio\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\Baseball.3D\Assets\Cheer\*.mp3;..\Baseball.3D\Assets\Cheer\*.wav;..\Baseball.3D\Assets\Cheer\levels*.txt" Link="Cheer\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

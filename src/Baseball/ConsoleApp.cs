@@ -1,3 +1,4 @@
+using System.Data.Common;
 using Baseball.Models;
 using Baseball.Services;
 
@@ -12,16 +13,39 @@ public sealed class ConsoleApp
     private readonly List<GameRecord> pending = [];
     private readonly PitchSimulator simulator = new();
 
+    // JSON 檔案版：沒有 SQL Server 時使用。
     public ConsoleApp(string dataDirectory)
     {
         playerStore = new JsonRepository<Player>(Path.Combine(dataDirectory, "players.json"), DataValidation.Players);
         recordStore = new JsonRepository<GameRecord>(Path.Combine(dataDirectory, "games.json"), DataValidation.Records);
     }
 
+    // SQL Server 版。資料庫還是空的時候，從 legacyDirectory 的舊 JSON 檔匯入一次。
+    public ConsoleApp(SqlServerDatabase database, string? legacyDirectory = null)
+    {
+        playerStore = new SqlPlayerRepository(database);
+        recordStore = new SqlGameRepository(database);
+        this.legacyDirectory = legacyDirectory;
+    }
+
+    private readonly string? legacyDirectory;
+
+    private void ImportLegacyFiles()
+    {
+        if (legacyDirectory == null || !Directory.Exists(legacyDirectory)) return;
+        var oldPlayers = new JsonRepository<Player>(Path.Combine(legacyDirectory, "players.json"), DataValidation.Players).Load();
+        var oldRecords = new JsonRepository<GameRecord>(Path.Combine(legacyDirectory, "games.json"), DataValidation.Records).Load();
+        if (oldPlayers.Count > 0) { playerStore.Save(oldPlayers); players = oldPlayers; }
+        if (oldRecords.Count > 0) { recordStore.Save(oldRecords); records = oldRecords; }
+        if (oldPlayers.Count + oldRecords.Count > 0)
+            Console.WriteLine($"已從舊的 JSON 檔匯入 {oldPlayers.Count} 位球員、{oldRecords.Count} 場比賽。");
+    }
+
     public void Run()
     {
         players = playerStore.Load();
         records = recordStore.Load();
+        if (players.Count == 0 && records.Count == 0) ImportLegacyFiles();
         if (players.Count == 0)
         {
             string[] names = ["陳子豪", "林宇翔", "王柏安", "張育辰", "李承恩", "黃俊傑", "吳冠廷", "劉家宏", "蔡明軒",
@@ -51,7 +75,7 @@ public sealed class ConsoleApp
                     case 4: SavePending(); break;
                 }
             }
-            catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
+            catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or DbException)
             {
                 Console.WriteLine($"操作未完成：{ex.Message}");
             }
@@ -215,7 +239,7 @@ public sealed class ConsoleApp
         if (pending.Count == 0) { Console.WriteLine("沒有待存紀錄。"); return; }
         var next = records.Concat(pending).ToList();
         try { recordStore.Save(next); }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or DbException)
         {
             Console.WriteLine($"儲存失敗：{ex.Message}\n紀錄暫留記憶體，可由主選單 4 重試；關閉程式後會遺失。");
             return;
